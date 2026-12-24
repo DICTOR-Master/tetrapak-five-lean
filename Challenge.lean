@@ -5,7 +5,7 @@ public import Mathlib
 @[expose] public section
 
 /-!
-# The five-tetrapak solid: a complex of five tetrapaks with no face-to-face tiling, and the smaller convex complexes tile
+# The five-tetrapak solid: a complex of five tetrapaks with no face-to-face tiling, and four smaller convex solids of tetrapaks that tile
 
 **The tetrapak** (`tetrapak`) is Sommerville's tetrahedron No. 1, with corners `(0, 0, 0)`, `(0, 0, 2)`,
 `(1, -1, 1)`, `(1, 1, 1)`. J. Akiyama and H. Seong ("Pentadral Complices", J. Inf. Process. 23 (2015) 246–251)

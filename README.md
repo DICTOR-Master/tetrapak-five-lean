@@ -35,7 +35,12 @@ What this does and does not say:
   the predicate read "two different copies are disjoint or meet in a whole common face of both".
 * Two copies may meet in a corner or an edge only; a facet of a copy need not be a whole facet of one
   neighbour by definition, but it follows: a neighbour across a facet contains a point inside the facet, and an
-  extreme subset through such a point contains the facet.
+  extreme subset through such a point contains the facet. (The proof uses this only for three corners of a facet,
+  `extreme_centroid`; the general statement is not a Lean statement.)
+* Countability of the index type and local finiteness are conditions of `IsTiling`, so
+  `five_not_tilesFaceToFace` excludes the face-to-face tilings that satisfy them. Any family of congruent copies
+  of a convex body with pairwise disjoint interiors satisfies both (disjoint open sets in a separable space; a
+  volume count); that is not proved here.
 * Two different indices with the same copy are excluded by the disjoint interiors of `IsTiling`.
 * The predicate is the usual one for tilings by convex polyhedra (any two tiles meet in a common face or not
   at all). Akiyama and Seong give no formal definition beyond "in a face-to-face gluing manner".
@@ -52,32 +57,40 @@ What this does and does not say:
 * `two_complex`, `three_complex`, `fourA_complex`, `fourB_complex`.
 
 Not a Lean statement: that `tetrapak`, `two`, `three`, `fourA`, `fourB` are, up to isometry, all convex
-complexes of at most four tetrapaks. That list comes from an exact computer enumeration (shapes of face-to-face
+complexes of at most four tetrapaks. That list comes from an exact computer enumeration, not included in this repository (shapes of face-to-face
 complexes of `n` tetrapaks: 1, 1, 2, 5 for `n = 1, …, 4`, of which 1, 1, 1, 2 are convex), with the cells taken
-from the tetrapak tiling of space; a formal proof would need the enumeration itself in Lean. With that list, the
-theorems say that five is the least number of tetrapaks in a convex complex with no face-to-face tiling.
+from the tetrapak tiling of space; a formal proof would need the enumeration itself in Lean. That five is the least number of
+tetrapaks in a convex complex with no face-to-face tiling therefore rests on this enumeration, which is not checked
+in Lean. The compared theorems give only that `five` has no face-to-face tiling and that the five named solids have one.
 
 ## The proof that `five` has no face-to-face tiling
 
 Suppose a face-to-face tiling. Move it so that one tile is `five` itself.
 
-1. `Neighbour.lean`: across a facet of a tile lies another tile that contains a point inside the facet
-   (`exists_neighbour`: covering, local finiteness, closed tiles). Since the common part is an extreme subset, it
-   contains three chosen corners of the facet (`extreme_centroid`), and these are corners of the neighbour
+1. `Neighbour.lean`: take three corners of a tile on one supporting plane. Their centroid lies in the closure
+   of the complement of the tile, so another tile contains it (`exists_neighbour`: covering, local finiteness,
+   closed tiles). Since the common part is an extreme subset of the first tile, it contains the three corners
+   (`extreme_centroid`); they are corners of the first tile (`corner_extreme`) and so corners of the neighbour
    (`corner_of_neighbour`, `extremePoints_five_image`).
 2. `Rigid.lean`: an isometry of space with given values at three points not on a line is one of two maps, mirror
    images of each other in the plane of the three points (`fix3`, `rigid2`; polynomial identities on
    coordinates). So the neighbour is one of finitely many copies given by rational motions: for each triple of
    corners of the solid at the right distances, two motions.
-3. `Tree.lean`: a case tree. A `grow` node names a placed copy and three corners of one of its facets, and lists
-   every triple of corners at the same distances with the two motions. Each motion is refuted by a `twin` leaf
-   (the same set as a placed copy), by a `clash` leaf (two points `p`, `q` of one copy and a point of the open
-   segment `pq` in both copies, with `p` outside the other copy: the common part is not an extreme subset), or
-   by a further `grow` node. `chk` checks a tree; `chk_sound` and `not_tiles_of_chk` prove that a checked tree
-   refutes every face-to-face tiling.
+3. `Tree.lean`: a case tree. A `grow` node names a placed copy and three corners of the solid on one supporting
+   plane of it (`growOK`), and lists every triple of corners at the same distances (`coverOK`, all 7 x 7 x 7
+   triples) with the two motions (`kidOK`: both are isometries, both send the triple to the three corners, the
+   triple is not on a line, and the two differ at a point off the plane). Each motion is refuted by a `twin`
+   leaf, by a `clash` leaf or by a further `grow` node. `twin`: the copy is the same set as the copy whose
+   neighbour is sought, or the same set as another placed copy under a different motion; two different tiles
+   are different sets (`tiles_ne`, from the disjoint interiors) and one tile has one motion (`twin_dead`).
+   `clash`: two rational points `p`, `q` of one copy and a point of the open segment `pq` in both copies, with
+   `p` outside the other copy, so the common part is not an extreme subset (`clash_sound`, `clash_dead`).
+   `grow_dead` is the step at a `grow` node; `chk` checks a tree; `chk_sound` (induction on the tree) and
+   `not_tiles_of_chk` prove that a checked tree refutes every face-to-face tiling.
 4. `FiveTree1.lean` to `FiveTree12.lean`, `FiveTree.lean`: the tree (141 `grow` nodes, 5884 leaves), found by
-   `scripts/gen_tree.py` in exact rational arithmetic. It only uses facets through the corner `(0, 0, 0)`: the
-   copies around that corner cannot be completed. Each `grow` node has its own theorem, whose Boolean part is
+   `scripts/gen_tree.py` in exact rational arithmetic. The generator only grows at facets through the corner `(0, 0, 0)` of the
+   first copy (a property of how the tree was found; the Lean check does not depend on it): the copies around that
+   corner cannot be completed. Each `grow` node has its own theorem, whose Boolean part is
    decided in the kernel (`decide +kernel`).
 
 ## The tilings and complexes
@@ -116,8 +129,8 @@ The certificates `SmallTwo` and `SmallFourA` need about 11 GB of memory each.
   The solid here is the same enlarged tetrapak with three corners cut off.
 * D. M. Y. Sommerville, Proc. Edinburgh Math. Soc. 41 (1923) 49–57: the tetrahedron No. 1.
 * Prior art checked for a counterexample of five or fewer pieces (none found): arXiv, OpenAlex, Crossref,
-  OpenCitations, Semantic Scholar, Zenodo and web searches, 24 December 2026; the list with verdicts is in the
-  study record of the project.
+  OpenCitations, Semantic Scholar, Zenodo and web searches, 24 December 2026; the list with verdicts is not part
+  of this repository.
 
 Licence: Apache-2.0 (see `LICENSE`).
 
