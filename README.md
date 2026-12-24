@@ -120,3 +120,5 @@ The certificates `SmallTwo` and `SmallFourA` need about 11 GB of memory each.
   study record of the project.
 
 Licence: Apache-2.0 (see `LICENSE`).
+
+Submission, when the author decides: <https://submit.palomar-registry.org/>.
