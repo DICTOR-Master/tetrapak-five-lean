@@ -44,8 +44,8 @@ sources:
     id: "doi:10.5281/zenodo.25468198"
     type: "paper"
     location: "https://doi.org/10.5281/zenodo.25468198"
-    relationship: "formalizes"
-    note: "the first counterexample (seven tetrapaks: the tetrapak enlarged twice with one corner cut off); the solid here has three corners cut off."
+    relationship: "background"
+    note: "the first counterexample (seven tetrapaks, not formalised here: the tetrapak enlarged twice with one corner cut off); the solid here has three corners cut off."
     license: "CC-BY-4.0"
     author_endorsement: "none"
 
