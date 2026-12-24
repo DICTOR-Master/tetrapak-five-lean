@@ -1,0 +1,193 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+# formalization.yaml v0.4
+version: "v0.4"
+
+project:
+  name: "The five-tetrapak solid: a convex complex of five tetrapaks with no face-to-face tiling"
+  description: >-
+    Akiyama and Seong (J. Inf. Process. 23 (2015) 246-251) conjectured that
+    every convex polyhedron built face to face from tetrapaks (Sommerville's
+    tetrahedron No. 1) fills space face to face. Seamons gave a counterexample
+    of seven tetrapaks. Here the convex hull of (0,0,0), (0,0,2), (1,+-1,+-1),
+    (2,0,0) is proved to be a complex of five tetrapaks with no face-to-face
+    tiling by isometric copies, mirror images included; and the tetrapak and
+    the convex solids of two, three and four tetrapaks (two of four) are proved
+    to tile space face to face and to be complexes of tetrapaks. A tiling is a
+    countable, locally finite family of isometric copies of a convex body that
+    covers space with pairwise disjoint interiors; face to face means that any
+    two different copies meet in an extreme subset of each.
+  authors:
+    - "DICTO"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "DICTO"
+
+classification:
+  arxiv: ["math.MG"]
+  msc2020: ["52C22", "52B10"]
+
+sources:
+  - title: "Pentadral Complices"
+    authors:
+      - "Jin Akiyama"
+      - "Hyunwoo Seong"
+    id: "doi:10.2197/ipsjjip.23.246"
+    type: "paper"
+    location: "https://doi.org/10.2197/ipsjjip.23.246"
+    relationship: "formalizes"
+    note: "the tetrapak, space-fillers, complexes and seeds (Section 1) and Conjecture 1 (A tetrapak is a seed), which the compared theorems refute with five pieces."
+    license: "unknown"
+    author_endorsement: "none"
+  - title: "A Seven-Piece Counterexample to the Akiyama-Seong Tetrapak Conjecture"
+    authors:
+      - "John W. G. Seamons"
+    id: "doi:10.5281/zenodo.25468198"
+    type: "paper"
+    location: "https://doi.org/10.5281/zenodo.25468198"
+    relationship: "formalizes"
+    note: "the first counterexample (seven tetrapaks: the tetrapak enlarged twice with one corner cut off); the solid here has three corners cut off."
+    license: "CC-BY-4.0"
+    author_endorsement: "none"
+
+related_formalizations:
+  - id: "PALOMAR-2026-12-06-000062"
+    relationship: "other"
+    note: >-
+      DICTO's entry on Goldberg's pentahedra: the framework modules Basic,
+      Volume, Cert and Tiling (tiling certificates) are copied from it with the
+      namespace changed and one unused theorem removed; the face-to-face
+      extension, the rigidity lemmas and the case tree are new.
+
+status:
+  scope: >-
+    Formalised (compared theorems): five_convexBody, five_union, pieces_tetrapak, pieces_faceToFace, five_complex, five_not_tilesFaceToFace, tetrapak_tilesFaceToFace, two_tilesFaceToFace, three_tilesFaceToFace, fourA_tilesFaceToFace, fourB_tilesFaceToFace, two_complex, three_complex, fourA_complex, fourB_complex. Not formalised: that tetrapak, two, three, fourA, fourB are, up to isometry, all convex complexes of at most four tetrapaks (exact computer enumeration), and hence that five is the least size of a counterexample; that the convex extreme subsets of a convex polyhedron are exactly its faces (classical); that the cells of a complex are joined through facets; the correspondence with Akiyama and Seong's informal wording; whether the solid fills space when the face-to-face condition is dropped.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["Claude (Anthropic)"]
+      framework: "Claude Code"
+      tool_setup: >-
+        A Claude Code agent wrote the Lean statements and proofs in a terminal
+        session, compiling with Lake against Mathlib v4.35.0-rc2 on a Linux
+        workstation; the tiling certificates, the cells of the complexes and the
+        case tree were found by Python scripts in exact rational arithmetic and
+        are checked in Lean (decide +kernel); plain Mathlib tactics otherwise.
+      cost:
+        wall_time: "about one day (24 December 2026)"
+        spend_usd: "subscription-based"
+        hardware: "local Linux workstation"
+      prompting_notes: >-
+        DICTO set the question (corner cuts of enlarged tetrapaks, the least
+        counterexample) and the three statements; the agent found the solid by
+        exact search, searched the literature, and wrote the proofs.
+  spend_usd: "subscription-based"
+  notes: >-
+    DICTO directed the work; the Lean statements and proofs were written by
+    the agent. Every module was checked by a Lake build and the compared
+    theorems by #print axioms (only propext, Classical.choice and Quot.sound).
+    No independent human line-by-line audit of the Lean code has been made.
+
+fidelity:
+  divergences: >-
+    (1) Akiyama and Seong define space-fillers and complexes by the words "in
+    a face-to-face gluing manner"; here face to face means that any two
+    different copies meet in an extreme subset of each (a common face, possibly
+    empty), and a tiling is a countable, locally finite family of isometric
+    copies with pairwise disjoint interiors covering space. (2) Copies may be
+    mirror images, as in their definition of a complex. (3) IsTetrapakComplex
+    asks for pairwise common faces of the cells, not for a chain of shared
+    facets. (4) The tetrapak has the corners (0,0,0), (0,0,2), (1,-1,1),
+    (1,1,1), a copy of Sommerville's No. 1 up to similarity.
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "none"
+  notes: >-
+    The statements were compared with the source (correspondence in CLAIMS.md
+    and in the alignment section). The impossibility statement has positive
+    counterparts with the same predicate (the five solids that tile face to
+    face), so the predicate is satisfiable. No human peer review.
+
+alignment:
+  namespace: "TetrapakFive"
+  statements:
+    - source: "Akiyama and Seong 2015, Conjecture 1 (refuted): the solid is a convex body"
+      lean: "TetrapakFive.five_convexBody"
+      module: "Challenge"
+      status: "proved"
+      note: "compact, convex, non-empty interior."
+    - source: "Akiyama and Seong 2015, Conjecture 1 (refuted): the solid is the union of five pieces"
+      lean: "TetrapakFive.five_union"
+      module: "Challenge"
+      status: "proved"
+      note: "rational corners."
+    - source: "Akiyama and Seong 2015, Conjecture 1 (refuted): every piece is a tetrapak"
+      lean: "TetrapakFive.pieces_tetrapak"
+      module: "Challenge"
+      status: "proved"
+      note: "an isometric copy of the tetrapak."
+    - source: "Akiyama and Seong 2015, Conjecture 1 (refuted): the pieces are glued face to face"
+      lean: "TetrapakFive.pieces_faceToFace"
+      module: "Challenge"
+      status: "proved"
+      note: "disjoint interiors; the common part is an extreme subset."
+    - source: "Akiyama and Seong 2015, Conjecture 1 (refuted): the solid is a tetrapak complex"
+      lean: "TetrapakFive.five_complex"
+      module: "Challenge"
+      status: "proved"
+      note: "five tetrapaks."
+    - source: "Akiyama and Seong 2015, Conjecture 1 (refuted): the solid is not a space-filler"
+      lean: "TetrapakFive.five_not_tilesFaceToFace"
+      module: "Challenge"
+      status: "proved"
+      note: "no face-to-face tiling by isometric copies, mirror images included."
+    - source: "Akiyama and Seong 2015, Section 1: the tetrapak is a space-filler"
+      lean: "TetrapakFive.tetrapak_tilesFaceToFace"
+      module: "Challenge"
+      status: "proved"
+      note: "periodic face-to-face tiling."
+    - source: "the convex complex of two tetrapaks is a space-filler"
+      lean: "TetrapakFive.two_tilesFaceToFace"
+      module: "Challenge"
+      status: "proved"
+      note: "periodic face-to-face tiling."
+    - source: "the convex complex of three tetrapaks is a space-filler"
+      lean: "TetrapakFive.three_tilesFaceToFace"
+      module: "Challenge"
+      status: "proved"
+      note: "periodic face-to-face tiling."
+    - source: "the first convex complex of four tetrapaks is a space-filler"
+      lean: "TetrapakFive.fourA_tilesFaceToFace"
+      module: "Challenge"
+      status: "proved"
+      note: "periodic face-to-face tiling."
+    - source: "the second convex complex of four tetrapaks is a space-filler"
+      lean: "TetrapakFive.fourB_tilesFaceToFace"
+      module: "Challenge"
+      status: "proved"
+      note: "periodic face-to-face tiling."
+    - source: "the solid two is a complex of two tetrapaks"
+      lean: "TetrapakFive.two_complex"
+      module: "Challenge"
+      status: "proved"
+      note: "explicit cells."
+    - source: "the solid three is a complex of three tetrapaks"
+      lean: "TetrapakFive.three_complex"
+      module: "Challenge"
+      status: "proved"
+      note: "explicit cells."
+    - source: "the solid fourA is a complex of four tetrapaks"
+      lean: "TetrapakFive.fourA_complex"
+      module: "Challenge"
+      status: "proved"
+      note: "explicit cells."
+    - source: "the solid fourB is a complex of four tetrapaks"
+      lean: "TetrapakFive.fourB_complex"
+      module: "Challenge"
+      status: "proved"
+      note: "explicit cells."

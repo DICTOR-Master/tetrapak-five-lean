@@ -49,7 +49,9 @@ theorem complex_of_checks {m : ℕ} {X : Set Space} (C : List Q3) (hX : X = hull
   refine ⟨fun i => hullL (L i), Subset.antisymm hcov (iUnion_subset fun i => ?_), fun i => ?_, fun i j hij => ?_⟩
   · rw [hX]; exact hullL_sub_of_inHull2 (hsub i)
   · refine ⟨(M i).mo (ho i), ?_⟩
-    rw [tetrapak_eq_hullL, Mot.mo_hullL, hullL, hullL, cornerSet_eq_of_sameMembers (hs i)]
+    rw [tetrapak_eq_hullL, Mot.mo_hullL]
+    simp only [hullL]
+    rw [cornerSet_eq_of_sameMembers (hs i)]
   · obtain ⟨h1, h2⟩ := ht i j hij
     refine ⟨?_, (touchAny_sound h1).1⟩
     rw [disjoint_iff_inter_eq_empty, ← interior_inter]

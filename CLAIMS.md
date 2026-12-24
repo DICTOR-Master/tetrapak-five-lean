@@ -1,0 +1,14 @@
+# Claims and the theorems that prove them
+
+The five-tetrapak solid: a convex complex of five tetrapaks with no face-to-face tiling.
+
+Each line: claim :: kind :: checked theorems :: why the theorems prove the claim itself and not only instances of it.
+`TilesFaceToFace P`: `P` is compact and convex with non-empty interior, and some family of isometric copies
+(countably many; rotations, reflections and translations) covers space, has pairwise disjoint interiors, is locally
+finite, and any two different copies meet in an extreme subset of each (`IsExtreme`; the empty set is one).
+
+- The solid `five` (hull of (0,0,0), (0,0,2), (1,±1,±1), (2,0,0)) is a convex body and the union of five tetrapaks glued face to face :: construction :: five_convexBody, five_union, pieces_tetrapak, pieces_faceToFace, five_complex :: the five pieces are given by rational corners; each is the image of the tetrapak under an isometry; any two have disjoint interiors and a common part that is an extreme subset
+- The solid `five` has no face-to-face tiling :: impossibility :: five_not_tilesFaceToFace :: quantified over every index type and every family of isometries of space (mirror images included); the proof reduces any tiling to finitely many rational placements around the corner (0,0,0) of one tile (an isometry with three given values is one of two maps) and refutes all of them by a case tree checked in the kernel
+- The tetrapak and the convex solids of two, three and four tetrapaks tile space face to face :: construction :: tetrapak_tilesFaceToFace, two_tilesFaceToFace, three_tilesFaceToFace, fourA_tilesFaceToFace, fourB_tilesFaceToFace :: one fixed solid each, given by its corners; periodic tilings (6, 6, 2, 6, 3 copies per period) with a certificate checked in the kernel, including the face-to-face condition for every two copies
+- The solids `two`, `three`, `fourA`, `fourB` are complexes of two, three, four and four tetrapaks :: construction :: two_complex, three_complex, fourA_complex, fourB_complex :: explicit cells with rational corners; each a tetrapak; the cells cover the solid, have disjoint interiors and meet in common faces
+Not formalised: that `tetrapak`, `two`, `three`, `fourA`, `fourB` are, up to isometry, all convex complexes of at most four tetrapaks (exact computer enumeration in the study record; a formal proof needs the enumeration of all face-to-face complexes in Lean), and hence that five is the least size of a counterexample; that the convex extreme subsets of a convex polyhedron are exactly its faces (classical; it is what makes `IsExtreme` read "a common face"); that the cells of a complex are joined through facets (the definition `IsTetrapakComplex` asks for pairwise common faces and a convex union is given); the correspondence with Akiyama and Seong's wording "in a face-to-face gluing manner", which they do not define formally; whether `five` fills space when the face-to-face condition is dropped.

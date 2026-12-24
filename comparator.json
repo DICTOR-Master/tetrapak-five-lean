@@ -1,0 +1,28 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "TetrapakFive.five_convexBody",
+    "TetrapakFive.five_union",
+    "TetrapakFive.pieces_tetrapak",
+    "TetrapakFive.pieces_faceToFace",
+    "TetrapakFive.five_complex",
+    "TetrapakFive.five_not_tilesFaceToFace",
+    "TetrapakFive.tetrapak_tilesFaceToFace",
+    "TetrapakFive.two_tilesFaceToFace",
+    "TetrapakFive.three_tilesFaceToFace",
+    "TetrapakFive.fourA_tilesFaceToFace",
+    "TetrapakFive.fourB_tilesFaceToFace",
+    "TetrapakFive.two_complex",
+    "TetrapakFive.three_complex",
+    "TetrapakFive.fourA_complex",
+    "TetrapakFive.fourB_complex"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

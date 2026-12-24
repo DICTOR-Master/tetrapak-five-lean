@@ -123,6 +123,25 @@ theorem five_union' : five = ⋃ i, pieces i := by
 theorem five_iff (z : Space) : z ∈ five ↔ InFive (z 0) (z 1) (z 2) :=
   ⟨five_sub_ineq, fun h => by obtain ⟨i, hi⟩ := ineq_sub_pieces h; exact pieces_sub_five i hi⟩
 
+/-- **the solid is a convex body** -/
+theorem five_convexBody' : IsConvexBody five := by
+  refine ⟨?_, convex_convexHull ℝ _, ?_⟩
+  · rw [five_eq_hullL]; exact isCompact_hullL _
+  · have c : ∀ i : Fin 3, Continuous fun z : Space => z i := fun i => by fun_prop
+    have hopen : IsOpen {z : Space | 0 < z 0 + z 1 ∧ 0 < z 0 - z 1 ∧ 0 < z 0 + z 2 ∧ z 0 - z 1 < 2 ∧ z 0 + z 1 < 2 ∧
+        z 0 - z 2 < 2 ∧ z 0 + z 2 < 2} := by
+      refine (isOpen_lt continuous_const ((c 0).add (c 1))).inter ?_
+      refine (isOpen_lt continuous_const ((c 0).sub (c 1))).inter ?_
+      refine (isOpen_lt continuous_const ((c 0).add (c 2))).inter ?_
+      refine (isOpen_lt ((c 0).sub (c 1)) continuous_const).inter ?_
+      refine (isOpen_lt ((c 0).add (c 1)) continuous_const).inter ?_
+      exact (isOpen_lt ((c 0).sub (c 2)) continuous_const).inter (isOpen_lt ((c 0).add (c 2)) continuous_const)
+    refine ⟨!₂[1, 0, 0], interior_maximal ?_ hopen ?_⟩
+    · rintro z ⟨h1, h2, h3, h4, h5, h6, h7⟩
+      exact (five_iff z).mpr ⟨h1.le, h2.le, h3.le, h4.le, h5.le, h6.le, h7.le⟩
+    · simp only [mem_ofPred_eq]
+      norm_num
+
 /-- the Boolean membership test for rational points -/
 def inQ (v : Q3) : Bool :=
   decide (0 ≤ v 0 + v 1) && decide (0 ≤ v 0 - v 1) && decide (0 ≤ v 0 + v 2) && decide (v 0 - v 1 ≤ 2) &&
@@ -185,5 +204,9 @@ theorem pieces_faceToFace' (i j : Fin 5) (hij : i ≠ j) :
   have hv := sepAny_sound (by decide +kernel) h2
   rw [disjoint_iff_inter_eq_empty, ← interior_inter]
   exact interior_eq_empty_of_null hv
+
+/-- **the solid is a complex of five tetrapaks** -/
+theorem five_complex' : IsTetrapakComplex 5 five :=
+  ⟨pieces, five_union', pieces_tetrapak', pieces_faceToFace'⟩
 
 end TetrapakFive
