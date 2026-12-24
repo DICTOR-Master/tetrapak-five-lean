@@ -2,7 +2,7 @@
 """Search for the case tree that shows the five-tetrapak solid has no face-to-face tiling, in exact rational
 arithmetic, and write it as a Lean term for `TetrapakFive.Tree` (checked in the kernel by `chk`).
 
-Usage: python3 gen_tree.py <output .lean file>
+Usage: python3 gen_tree.py <output directory>   (TetrapakFive: FiveTree1.lean, …, FiveTree.lean)
 
 A state is a list of placed copies (rational motions `v -> A v + t`); copy 0 is the solid itself. A node takes a
 placed copy `k` and three corners `i1 i2 i3` of one of its facets. The copy across that facet has those three
@@ -164,11 +164,14 @@ def search(S, depth, focus):
     return None
 
 WIDTH = 1
+PART = 60000
 
 def q(x):
-    x = Fr(x); return str(x.numerator) if x.denominator == 1 else "(%d/%d)" % (x.numerator, x.denominator)
-def vec(v): return "![" + ", ".join(q(x) for x in v) + "]"
-def mot(M): return "⟨![" + ", ".join(vec(r) for r in M[0]) + "], " + vec(M[1]) + "⟩"
+    x = Fr(x)
+    if x.denominator == 1: return str(x.numerator) if x >= 0 else "(%d)" % x.numerator
+    return "(%d/%d)" % (x.numerator, x.denominator)
+def vec(v): return "(V " + " ".join(q(x) for x in v) + ")"
+def mot(M): return "(mkMot " + " ".join(q(x) for r in M[0] for x in r) + " " + " ".join(q(x) for x in M[1]) + ")"
 
 def count(T):
     if T[0] in ("clash", "twin"): return (0, 1)
@@ -178,18 +181,35 @@ def count(T):
             a, b = count(s); g += a; l += b
     return g, l
 
-def emit(T, ind):
-    sp = "  " * ind
-    if T[0] == "twin": return "%s.twin %d" % (sp, T[1])
-    if T[0] == "clash":
-        _, l, side, p, qq, t = T
-        return "%s.clash %d %s %s %s %s" % (sp, l, "true" if side else "false", vec(p), vec(qq), q(t))
+DEFS = []
+STATES = []
+
+def emit(T, stp, lenp, N, kp):
+    """write the definition of a `grow` node, the state after it and the theorem that checks it (children
+    first); returns the node's number"""
     _, k, tri, n, kids = T
-    out = "%s.grow %d %d %d %d %s <|\n" % (sp, k, tri[0], tri[1], tri[2], vec(n))
+    me = len(STATES)
+    STATES.append("def st%d : ℕ → Mot := ext %s %d %s" % (me, stp, lenp, mot(N)))
+    rows = []; deep = []
     for a, b, c, N1, N2, T1, T2 in kids:
-        out += "%s  .cons %d %d %d %s %s (\n%s) (\n%s) <|\n" % (sp, a, b, c, mot(N1), mot(N2), emit(T1, ind + 2), emit(T2, ind + 2))
-    out += "%s  .nil" % sp
-    return out
+        terms = []
+        for Nc, Tc in ((N1, T1), (N2, T2)):
+            if Tc[0] == "twin": terms.append(".twin %d" % Tc[1]); deep.append("growOK_twin")
+            elif Tc[0] == "clash":
+                _, l, side, p, qq, t = Tc
+                terms.append(".clash %d %s %s %s %s" % (l, "true" if side else "false", vec(p), vec(qq), q(t)))
+                deep.append("growOK_clash")
+            else:
+                ch = emit(Tc, "st%d" % me, lenp + 1, Nc, k)
+                terms.append("tree%d" % ch); deep.append("(growOK_grow tree%d_ok)" % ch)
+        rows.append("  .cons %d %d %d %s %s\n    (%s) (%s) <|" % (a, b, c, mot(N1), mot(N2), terms[0], terms[1]))
+    proof = ""
+    for i in range(0, len(deep), 2):
+        proof += "    deep_cons %s %s <|\n" % (deep[i], deep[i + 1])
+    DEFS.append("def tree%d : Tree := .grow %d %d %d %d %s <|\n%s\n  .nil\n\n"
+                "theorem tree%d_ok : chk tree%d true %s %d %s %d 0 0 0 = true :=\n  chk_grow (by decide +kernel) <|\n%s    deep_nil\n"
+                % (me, k, tri[0], tri[1], tri[2], vec(n), "\n".join(rows), me, me, stp, lenp, mot(N), kp, proof))
+    return me
 
 if __name__ == "__main__":
     import time
@@ -201,4 +221,43 @@ if __name__ == "__main__":
     if T is None: sys.exit("no tree")
     g, l = count(T)
     print("grow nodes", g, "leaves", l)
-    open(sys.argv[1], "w").write(emit(T, 1) + "\n")
+    root = emit(T, "(fun _ => idMot)", 0, ID, 0)
+    DEFS[0] = "\n".join(STATES) + "\n\n" + DEFS[0]
+    import os
+    base = sys.argv[1]; parts = []; cur = []; size = 0
+    for d in DEFS:
+        cur.append(d); size += len(d)
+        if size > PART: parts.append(cur); cur = []; size = 0
+    if cur: parts.append(cur)
+    for i, ds in enumerate(parts):
+        imp = "TetrapakFive.Tree" if i == 0 else "TetrapakFive.FiveTree%d" % i
+        doc = "Part %d of %d of the case tree of the five-tetrapak solid (the `grow` nodes with their checks, children first; in\nthe first part also the states). Written by\n`scripts/gen_tree.py`." % (i + 1, len(parts))
+        open(os.path.join(base, "FiveTree%d.lean" % (i + 1)), "w").write(
+            "module\n\npublic import %s\n\n@[expose] public section\n\n/-! %s -/\n\nnamespace TetrapakFive\n\n%s\nend TetrapakFive\n" % (imp, doc, "\n".join(ds)))
+    open(os.path.join(base, "FiveTree.lean"), "w").write("""module
+
+public import TetrapakFive.FiveTree%d
+
+@[expose] public section
+
+/-!
+# The case tree of the five-tetrapak solid
+
+Written by `scripts/gen_tree.py` (%d `grow` nodes, %d leaves, in the modules `FiveTree1` to `FiveTree%d`). The
+tree starts from the solid itself and looks only at facets through its corner `(0, 0, 0)`. Every `grow` node
+`treeN` has its own theorem `treeN_ok` (its Boolean part decided in the kernel; `stN` is the state after it).
+-/
+
+namespace TetrapakFive
+
+/-- the case tree -/
+def fiveTree : Tree := tree%d
+
+theorem fiveTree_ok : chk fiveTree true (fun _ => idMot) 0 idMot 0 0 0 0 = true := tree%d_ok
+
+/-- **the five-tetrapak solid has no face-to-face tiling** -/
+theorem five_not_tiles : ¬ TilesFaceToFace five := not_tiles_of_chk fiveTree_ok
+
+end TetrapakFive
+""" % (len(parts), g, l, len(parts), root, root))
+    print("parts", len(parts))

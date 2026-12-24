@@ -52,6 +52,12 @@ def tetrapak : Set Space :=
 def IsTetrapak (T : Set Space) : Prop :=
   ∃ g : Space ≃ᵃⁱ[ℝ] Space, T = g '' tetrapak
 
+/-- **`X` is a complex of `n` tetrapaks**: the union of `n` tetrapaks, any two of which have disjoint interiors
+and meet in a common face of both (an extreme subset of each; the empty set counts) -/
+def IsTetrapakComplex (n : ℕ) (X : Set Space) : Prop :=
+  ∃ c : Fin n → Set Space, X = ⋃ i, c i ∧ (∀ i, IsTetrapak (c i)) ∧
+    ∀ i j, i ≠ j → Disjoint (interior (c i)) (interior (c j)) ∧ IsExtreme ℝ (c i) (c i ∩ c j)
+
 /-- the first piece: the corner piece -/
 def piece1 : Set Space := convexHull ℝ {!₂[0, 0, 0], !₂[0, 0, 2], !₂[1, -1, 1], !₂[1, 1, 1]}
 
