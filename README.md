@@ -11,7 +11,11 @@ conjectured that every convex polyhedron built face to face from tetrapaks fills
 * the convex hull `five` of `(0, 0, 0)`, `(0, 0, 2)`, `(1, ±1, ±1)`, `(2, 0, 0)` is a complex of five tetrapaks
   and has no face-to-face tiling by isometric copies (mirror images allowed);
 * the tetrapak and the four convex solids `two`, `three`, `fourA`, `fourB` of two, three and four tetrapaks
-  tile space face to face, and the four are complexes of tetrapaks.
+  tile space face to face, and the four are complexes of tetrapaks;
+* `five` tiles space when the face-to-face condition is dropped (`five_tiles`);
+* every set of at most four cells built from the tetrapak one cell at a time across faces, with convex union, is an
+  isometric image of one of the five smaller solids (`enum_le4`; the reduction of an arbitrary complex to such a set
+  is not in Lean).
 
 Lean `v4.35.0-rc2`, Mathlib `v4.35.0-rc2`. No `sorry` outside `Challenge.lean`, no `native_decide`, no `axiom`;
 axioms `propext`, `Classical.choice`, `Quot.sound` only (`checks/Axioms.lean`).
@@ -57,11 +61,13 @@ What this does and does not say:
 * `two_complex`, `three_complex`, `fourA_complex`, `fourB_complex`.
 * `five_tiles`: `five` tiles space (`IsTiling`, no face-to-face condition); periodic, 6 copies per period, lattice
   (2,0,0), (0,2,0), (1,1,5) (`FiveTiles.lean`, certificate written by `scripts/gen_five_tiling.py`, which uses the
-  basis (2,2,0), (1,1,5), (1,-1,5) of the same lattice: reach 3, 12,462 pairs of copies separated). By
+  basis (2,2,0), (1,1,5), (1,-1,5) of the same lattice: reach 3; 12,342 ordered pairs of copies and 120 ordered pairs of tetrahedra within a copy separated). By
   `five_not_tilesFaceToFace` the tiling is not face to face.
 * `enum_le4`: every set of at most four cells of the tetrapak tiling built from the tetrapak by adding, one at a
   time, a cell across a face of a cell present (`seqs n`: 1, 4, 24, 192 build orders) whose union is convex is an
   isometric image of `tetrapak`, `two`, `three`, `fourA` or `fourB` (`Enum.lean`, each case decided in the kernel).
+  The cells are those generated from the tetrapak by reflecting a corner in the plane of the other three (`nbrs`);
+  that these are the cells of the tetrapak tiling is not a Lean statement.
 
 Not a Lean statement: the reduction from an arbitrary convex face-to-face complex of at most four tetrapaks to
 `enum_le4`, namely that its tetrapaks are, after one isometry, cells of the tetrapak tiling joined through faces and
@@ -104,8 +110,9 @@ Suppose a face-to-face tiling. Move it so that one tile is `five` itself.
 
 * `Faces.lean`, `Periodic.lean`: the tiling certificate `Cert` of DICTO's Goldberg entries (rational motions,
   period lattice, separating normals, volume count; modules `Basic`, `Volume`, `Cert`, `Tiling` copied from
-  DICTO's entry PALOMAR-2026-12-06-000062, with the namespace changed and the theorem `Cert.fillsSpace`, not
-  used here, removed) is extended
+  DICTO's entry PALOMAR-2026-12-06-000062, with the namespace changed, the theorem `Cert.fillsSpace`, not
+  used here, removed, and the definitions `Q3`, `toSp`, `dotQ`, `crossQ`, `cornerSet`, `hullL` moved to
+  `Statement.lean`) is extended
   by `Cert.ftfOK`: for every two copies within reach a plane that separates them strictly or carries the same
   corners of both (`touchAny`, `touchAny_sound`). `Cert.faceToFace`: a checked certificate is a face-to-face
   tiling.
@@ -113,7 +120,8 @@ Suppose a face-to-face tiling. Move it so that one tile is `five` itself.
   `scripts/gen_small.py` from the tilings found by exact search (`scripts/data/results_q3.json`: corners, cells,
   period lattice and placements of each solid).
 * `Solid.lean`: `five` by its seven facet inequalities, as the union of its five pieces.
-* `FiveTiles.lean`: the periodic tiling of `five` without the face-to-face condition (`scripts/five_tile.py`: exact
+* `FiveTiles.lean`: the periodic tiling of `five` without the face-to-face condition (`scripts/five_tile.py`, needs
+  `python-sat`: exact
   cover by SAT over copies of `five` laid on cells of the tetrapak tiling, periodic under sublattices of index 5, 10, …;
   index 5 gives `scripts/data/five_sol.json`; `scripts/gen_five_tiling.py scripts scripts/data/five_sol.json
   TetrapakFive` writes `FiveTilesSep.lean`, the certificate and its 36 separation checks, and `FiveTiles.lean`). `EnumCore.lean`, `EnumHints.lean`, `Enum.lean`: `enum_le4`

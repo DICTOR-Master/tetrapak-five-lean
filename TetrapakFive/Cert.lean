@@ -93,11 +93,7 @@ end Mot
 
 /-! ## Hulls of rational point lists -/
 
-/-- the points of a list of rational vectors -/
-def cornerSet (L : List Q3) : Set Space := {z | ∃ v ∈ L, z = toSp v}
 
-/-- the convex hull of a list of rational vectors -/
-def hullL (L : List Q3) : Set Space := convexHull ℝ (cornerSet L)
 
 theorem cornerSet_finite (L : List Q3) : (cornerSet L).Finite := by
   apply ((List.finite_toSet L).image toSp).subset

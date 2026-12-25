@@ -24,19 +24,8 @@ namespace TetrapakFive
 open Set MeasureTheory
 open scoped Pointwise
 
-/-- rational vectors -/
-abbrev Q3 := Fin 3 → ℚ
-
-/-- a rational vector as a point of space -/
-noncomputable def toSp (v : Q3) : Space := WithLp.toLp 2 fun i => (v i : ℝ)
-
 @[simp] theorem toSp_apply (v : Q3) (i : Fin 3) : (toSp v) i = (v i : ℝ) := rfl
 
-/-- the rational dot product -/
-def dotQ (n v : Q3) : ℚ := n 0 * v 0 + n 1 * v 1 + n 2 * v 2
-
-/-- the rational cross product -/
-def crossQ (u v : Q3) : Q3 := ![u 1 * v 2 - u 2 * v 1, u 2 * v 0 - u 0 * v 2, u 0 * v 1 - u 1 * v 0]
 
 /-- the rational determinant `det(u, v, w) = u · (v × w)` -/
 def det3Q (u v w : Q3) : ℚ := dotQ u (crossQ v w)

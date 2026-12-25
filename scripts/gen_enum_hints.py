@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Write the hints of Enum.lean: for each build order of 1..4 cells of the tetrapak tiling (the list `seqs n` of
-Enum.lean, same order), either two corners whose midpoint lies outside every cell (`wit`) or a named solid and a motion
+Statement.lean, same order), either two corners whose midpoint lies outside every cell (`wit`) or a named solid and a motion
 (signed permutation + translation) carrying its cells onto the cells of the build order (`mat`). Exact arithmetic.
 Usage: python3 scripts/gen_enum_hints.py > TetrapakFive/EnumHints.lean"""
 import itertools as it

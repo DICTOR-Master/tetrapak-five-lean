@@ -49,7 +49,10 @@ of the tetrapak (`pieces_tetrapak`), any two with disjoint interiors and meeting
 and `two`, `three`, `fourA`, `fourB` are complexes of two, three, four and four tetrapaks
 (`IsTetrapakComplex n X`: `X` is the union of `n` tetrapaks, any two with disjoint interiors and meeting in a
 common face of both). That these five are, up to isometry, all convex complexes of at most four tetrapaks is an
-exact computer enumeration and is not a statement of this file.
+exact computer enumeration; its finite part is `enum_le4` (every facet-connected set of at most four cells of the
+tetrapak tiling containing the tetrapak, with convex union, is an image of one of the five), and the reduction to
+it (a convex face-to-face complex lies in one copy of the tetrapak tiling) is not a statement of this file.
+Without the face-to-face condition the five-tetrapak solid does tile space (`five_tiles`).
 
 The definitions are in `TetrapakFive/Statement.lean` (word for word those of `Challenge.lean`).
 -/
@@ -123,7 +126,9 @@ theorem fourB_complex : IsTetrapakComplex 4 fourB := by
 theorem five_tiles : ∃ (ι : Type) (g : ι → Space ≃ᵃⁱ[ℝ] Space), IsTiling five g := by
   exact five_tiles'
 
-/-- **the convex sets of at most four cells of the tetrapak tiling** -/
+/-- **the convex sets of at most four cells of the tetrapak tiling**: a set of `n ≤ 4` cells built from the
+tetrapak by adding, one at a time, a cell across a face of a cell already present (`seqs n`), whose union is
+convex, is an isometric image of the tetrapak, `two`, `three`, `fourA` or `fourB` -/
 theorem enum_le4 {n : ℕ} (hn : n ≤ 4) {S : List (List Q3)} (hS : S ∈ seqs n) (hc : Convex ℝ (unionS S)) :
     ∃ X ∈ ({tetrapak, two, three, fourA, fourB} : Set (Set Space)), ∃ g : Space ≃ᵃⁱ[ℝ] Space, unionS S = g '' X := by
   exact enum_le4' hn hS hc

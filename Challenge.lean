@@ -133,6 +133,58 @@ enlarged twice -/
 def fourB : Set Space :=
   convexHull ℝ {!₂[0, 0, 0], !₂[0, 0, 2], !₂[1, -1, 1], !₂[1, 1, 1], !₂[2, 0, 0], !₂[2, 0, 2]}
 
+/-! ## Rational vectors, and the cells of the tetrapak tiling (for `enum_le4`) -/
+
+/-- rational vectors -/
+abbrev Q3 := Fin 3 → ℚ
+
+/-- a rational vector as a point of space -/
+noncomputable def toSp (v : Q3) : Space := WithLp.toLp 2 fun i => (v i : ℝ)
+
+/-- the rational dot product -/
+def dotQ (n v : Q3) : ℚ := n 0 * v 0 + n 1 * v 1 + n 2 * v 2
+
+/-- the rational cross product -/
+def crossQ (u v : Q3) : Q3 := ![u 1 * v 2 - u 2 * v 1, u 2 * v 0 - u 0 * v 2, u 0 * v 1 - u 1 * v 0]
+
+/-- the points of a list of rational vectors -/
+def cornerSet (L : List Q3) : Set Space := {z | ∃ v ∈ L, z = toSp v}
+
+/-- the convex hull of a list of rational vectors -/
+def hullL (L : List Q3) : Set Space := convexHull ℝ (cornerSet L)
+
+/-- the reflection of `v` in the plane through `a, b, d` -/
+def reflQ (v a b d : Q3) : Q3 :=
+  let n := crossQ (b - a) (d - a)
+  v - ((2 * dotQ n (v - a)) / dotQ n n) • n
+
+/-- the four cells across the faces of the cell `c` -/
+def nbrs (c : List Q3) : List (List Q3) :=
+  (List.range 4).map fun k => match c.eraseIdx k with
+    | [a, b, d] => [a, b, d, reflQ (c.getD k 0) a b d]
+    | _ => []
+
+/-- the same cell (the same corners) -/
+def sameCell (c d : List Q3) : Bool := c.all (· ∈ d) && d.all (· ∈ c)
+
+def memC (d : List Q3) (S : List (List Q3)) : Bool := S.any (sameCell d)
+
+/-- the base cell: the tetrapak -/
+def baseCell : List Q3 := [![0, 0, 0], ![0, 0, 2], ![1, -1, 1], ![1, 1, 1]]
+
+/-- add a cell across a face of a cell present, not yet present -/
+def grow (S : List (List Q3)) : List (List (List Q3)) :=
+  S.flatMap fun c => ((nbrs c).filter fun d => !memC d S).map fun d => S ++ [d]
+
+/-- **the facet-connected sets of `n` cells containing the base cell**, in every order of building -/
+def seqs : ℕ → List (List (List Q3))
+  | 0 => []
+  | 1 => [[baseCell]]
+  | n + 2 => (seqs (n + 1)).flatMap grow
+
+/-- the union of the cells -/
+def unionS (S : List (List Q3)) : Set Space := {z | ∃ c ∈ S, z ∈ hullL c}
+
 -- END DEFINITIONS
 
 /-- **the five-tetrapak solid is a convex body** -/
@@ -196,61 +248,9 @@ theorem fourA_complex : IsTetrapakComplex 4 fourA := by
 theorem fourB_complex : IsTetrapakComplex 4 fourB := by
   sorry
 
-/-! ## Five tiles space without the face-to-face condition, and the cells of the tetrapak tiling -/
-
-/-- rational vectors -/
-abbrev Q3 := Fin 3 → ℚ
-
-/-- a rational vector as a point of space -/
-noncomputable def toSp (v : Q3) : Space := WithLp.toLp 2 fun i => (v i : ℝ)
-
-/-- the rational dot product -/
-def dotQ (n v : Q3) : ℚ := n 0 * v 0 + n 1 * v 1 + n 2 * v 2
-
-/-- the rational cross product -/
-def crossQ (u v : Q3) : Q3 := ![u 1 * v 2 - u 2 * v 1, u 2 * v 0 - u 0 * v 2, u 0 * v 1 - u 1 * v 0]
-
-/-- the points of a list of rational vectors -/
-def cornerSet (L : List Q3) : Set Space := {z | ∃ v ∈ L, z = toSp v}
-
-/-- the convex hull of a list of rational vectors -/
-def hullL (L : List Q3) : Set Space := convexHull ℝ (cornerSet L)
-
 /-- **the five-tetrapak solid tiles space** (not face to face, by `five_not_tilesFaceToFace`) -/
 theorem five_tiles : ∃ (ι : Type) (g : ι → Space ≃ᵃⁱ[ℝ] Space), IsTiling five g := by
   sorry
-
-/-- the reflection of `v` in the plane through `a, b, d` -/
-def reflQ (v a b d : Q3) : Q3 :=
-  let n := crossQ (b - a) (d - a)
-  v - ((2 * dotQ n (v - a)) / dotQ n n) • n
-
-/-- the four cells across the faces of the cell `c` -/
-def nbrs (c : List Q3) : List (List Q3) :=
-  (List.range 4).map fun k => match c.eraseIdx k with
-    | [a, b, d] => [a, b, d, reflQ (c.getD k 0) a b d]
-    | _ => []
-
-/-- the same cell (the same corners) -/
-def sameCell (c d : List Q3) : Bool := c.all (· ∈ d) && d.all (· ∈ c)
-
-def memC (d : List Q3) (S : List (List Q3)) : Bool := S.any (sameCell d)
-
-/-- the base cell: the tetrapak -/
-def baseCell : List Q3 := [![0, 0, 0], ![0, 0, 2], ![1, -1, 1], ![1, 1, 1]]
-
-/-- add a cell across a face of a cell present, not yet present -/
-def grow (S : List (List Q3)) : List (List (List Q3)) :=
-  S.flatMap fun c => ((nbrs c).filter fun d => !memC d S).map fun d => S ++ [d]
-
-/-- **the facet-connected sets of `n` cells containing the base cell**, in every order of building -/
-def seqs : ℕ → List (List (List Q3))
-  | 0 => []
-  | 1 => [[baseCell]]
-  | n + 2 => (seqs (n + 1)).flatMap grow
-
-/-- the union of the cells -/
-def unionS (S : List (List Q3)) : Set Space := {z | ∃ c ∈ S, z ∈ hullL c}
 
 /-- **the convex sets of at most four cells of the tetrapak tiling**: a set of `n ≤ 4` cells built from the
 tetrapak by adding, one at a time, a cell across a face of a cell already present (`seqs n`), whose union is

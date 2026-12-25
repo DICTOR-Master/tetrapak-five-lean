@@ -26,38 +26,6 @@ namespace TetrapakFive
 
 open Set
 
-/-- the reflection of `v` in the plane through `a, b, d` -/
-def reflQ (v a b d : Q3) : Q3 :=
-  let n := crossQ (b - a) (d - a)
-  v - ((2 * dotQ n (v - a)) / dotQ n n) • n
-
-/-- the four cells across the faces of the cell `c` -/
-def nbrs (c : List Q3) : List (List Q3) :=
-  (List.range 4).map fun k => match c.eraseIdx k with
-    | [a, b, d] => [a, b, d, reflQ (c.getD k 0) a b d]
-    | _ => []
-
-/-- the same cell (the same corners) -/
-def sameCell (c d : List Q3) : Bool := c.all (· ∈ d) && d.all (· ∈ c)
-
-def memC (d : List Q3) (S : List (List Q3)) : Bool := S.any (sameCell d)
-
-/-- the base cell: the tetrapak -/
-def baseCell : List Q3 := [![0, 0, 0], ![0, 0, 2], ![1, -1, 1], ![1, 1, 1]]
-
-/-- add a cell across a face of a cell present, not yet present -/
-def grow (S : List (List Q3)) : List (List (List Q3)) :=
-  S.flatMap fun c => ((nbrs c).filter fun d => !memC d S).map fun d => S ++ [d]
-
-/-- **the facet-connected sets of `n` cells containing the base cell**, in every order of building -/
-def seqs : ℕ → List (List (List Q3))
-  | 0 => []
-  | 1 => [[baseCell]]
-  | n + 2 => (seqs (n + 1)).flatMap grow
-
-/-- the union of the cells -/
-def unionS (S : List (List Q3)) : Set Space := {z | ∃ c ∈ S, z ∈ hullL c}
-
 /-! ## Not convex -/
 
 /-- `p` lies strictly beyond the plane of one face of the cell `c` (all corners of `c` on the other side) -/

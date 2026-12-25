@@ -15,7 +15,11 @@ project:
     to tile space face to face and to be complexes of tetrapaks. A tiling is a
     countable, locally finite family of isometric copies of a convex body that
     covers space with pairwise disjoint interiors; face to face means that any
-    two different copies meet in an extreme subset of each.
+    two different copies meet in an extreme subset of each. Without the
+    face-to-face condition the solid tiles space; and every set of at most
+    four cells grown from the tetrapak across faces with convex union is an
+    image of one of the five smaller solids (the reduction of an arbitrary
+    complex to such sets is not formalised).
   authors:
     - "DICTO"
   license: "Apache-2.0"
@@ -55,12 +59,15 @@ related_formalizations:
     note: >-
       DICTO's entry on Goldberg's pentahedra: the framework modules Basic,
       Volume, Cert and Tiling (tiling certificates) are copied from it with the
-      namespace changed and one unused theorem removed; the face-to-face
-      extension, the rigidity lemmas and the case tree are new.
+      namespace changed, one unused theorem removed and the definitions Q3,
+      toSp, dotQ, crossQ, cornerSet, hullL moved to Statement.lean; the
+      face-to-face extension, the rigidity lemmas, the case tree and the
+      enumeration check (EnumCore, EnumHints, Enum) are new; the tiling of
+      five (FiveTiles) uses the shared certificate.
 
 status:
   scope: >-
-    Formalised (compared theorems): five_convexBody, five_union, pieces_tetrapak, pieces_faceToFace, five_complex, five_not_tilesFaceToFace, tetrapak_tilesFaceToFace, two_tilesFaceToFace, three_tilesFaceToFace, fourA_tilesFaceToFace, fourB_tilesFaceToFace, two_complex, three_complex, fourA_complex, fourB_complex, five_tiles, enum_le4. Not formalised: the reduction from an arbitrary convex face-to-face complex of at most four tetrapaks to enum_le4 (its tetrapaks are cells of one copy of the tetrapak tiling joined through faces; needs a formal theory of polyhedral dissections), so that tetrapak, two, three, fourA, fourB are all convex complexes of at most four tetrapaks rests on it, and hence that five is the least size of a counterexample; that the convex extreme subsets of a convex polyhedron are exactly its faces (classical); that the cells of a complex are joined through facets; the correspondence with Akiyama and Seong's informal wording.
+    Formalised (compared theorems): five_convexBody, five_union, pieces_tetrapak, pieces_faceToFace, five_complex, five_not_tilesFaceToFace, tetrapak_tilesFaceToFace, two_tilesFaceToFace, three_tilesFaceToFace, fourA_tilesFaceToFace, fourB_tilesFaceToFace, two_complex, three_complex, fourA_complex, fourB_complex, five_tiles, enum_le4. Not formalised: that the cells generated from the tetrapak by reflecting a corner in the plane of the other three (nbrs) are the cells of the tetrapak tiling; the reduction from an arbitrary convex face-to-face complex of at most four tetrapaks to enum_le4 (its tetrapaks are cells of one copy of the tetrapak tiling joined through faces; needs a formal theory of polyhedral dissections), so that tetrapak, two, three, fourA, fourB are all convex complexes of at most four tetrapaks rests on it, and hence that five is the least size of a counterexample; that the convex extreme subsets of a convex polyhedron are exactly its faces (classical); that the cells of a complex are joined through facets; the correspondence with Akiyama and Seong's informal wording.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -73,11 +80,12 @@ automation:
       tool_setup: >-
         A Claude Code agent wrote the Lean statements and proofs in a terminal
         session, compiling with Lake against Mathlib v4.35.0-rc2 on a Linux
-        workstation; the tiling certificates, the cells of the complexes and the
-        case tree were found by Python scripts in exact rational arithmetic and
+        workstation; the tiling certificates, the cells of the complexes, the
+        case tree and the enumeration hints were found by Python scripts in exact
+        rational arithmetic (the tiling of five by an exact-cover SAT search) and
         are checked in Lean (decide +kernel); plain Mathlib tactics otherwise.
       cost:
-        wall_time: "about one day (24 December 2026)"
+        wall_time: "24 to 26 December 2026"
         spend_usd: "subscription-based"
         hardware: "local Linux workstation"
       prompting_notes: >-
@@ -195,9 +203,9 @@ alignment:
       lean: "TetrapakFive.five_tiles"
       module: "Challenge"
       status: "proved"
-      note: "periodic tiling, 6 copies per period; not face to face by five_not_tilesFaceToFace."
+      note: "statement: some family of isometric copies is a tiling (IsTiling); the proof gives a periodic one, 6 copies per period; not face to face by five_not_tilesFaceToFace."
     - source: "the convex complexes of at most four tetrapaks (finite part of the enumeration)"
       lean: "TetrapakFive.enum_le4"
       module: "Challenge"
       status: "proved"
-      note: "every facet-connected set of at most four cells of the tetrapak tiling containing the tetrapak, with convex union, is an image of one of the five named solids; the reduction of an arbitrary complex to such a set is not formalised."
+      note: "every set of at most four cells built from the tetrapak by adding, one at a time, a cell across a face of a cell already present (seqs n), with convex union, is an isometric image of one of the five named solids; the reduction of an arbitrary complex to such a set is not formalised."
