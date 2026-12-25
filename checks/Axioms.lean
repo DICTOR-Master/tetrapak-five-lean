@@ -21,3 +21,5 @@ open TetrapakFive
 #print axioms three_complex
 #print axioms fourA_complex
 #print axioms fourB_complex
+#print axioms five_tiles
+#print axioms enum_le4

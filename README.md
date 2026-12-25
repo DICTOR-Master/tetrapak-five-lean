@@ -47,7 +47,7 @@ What this does and does not say:
 * `IsTetrapakComplex n X` asks that the `n` tetrapaks have union `X`, pairwise disjoint interiors and pairwise
   common faces. It does not state that the cells are joined through facets; the solids here are convex.
 
-## Compared statements (`Challenge.lean`, `Solution.lean`, `comparator.json`: 15 theorems)
+## Compared statements (`Challenge.lean`, `Solution.lean`, `comparator.json`: 17 theorems)
 
 * `five_convexBody`, `five_union`, `pieces_tetrapak`, `pieces_faceToFace`, `five_complex`: the solid and its five
   pieces, in rational coordinates.
@@ -55,13 +55,20 @@ What this does and does not say:
 * `tetrapak_tilesFaceToFace`, `two_tilesFaceToFace`, `three_tilesFaceToFace`, `fourA_tilesFaceToFace`,
   `fourB_tilesFaceToFace`.
 * `two_complex`, `three_complex`, `fourA_complex`, `fourB_complex`.
+* `five_tiles`: `five` tiles space (`IsTiling`, no face-to-face condition); periodic, 6 copies per period, lattice
+  (2,0,0), (0,2,0), (1,1,5) (`FiveTiles.lean`, certificate written by `scripts/gen_five_tiling.py`, which uses the
+  basis (2,2,0), (1,1,5), (1,-1,5) of the same lattice: reach 3, 12,462 pairs of copies separated). By
+  `five_not_tilesFaceToFace` the tiling is not face to face.
+* `enum_le4`: every set of at most four cells of the tetrapak tiling built from the tetrapak by adding, one at a
+  time, a cell across a face of a cell present (`seqs n`: 1, 4, 24, 192 build orders) whose union is convex is an
+  isometric image of `tetrapak`, `two`, `three`, `fourA` or `fourB` (`Enum.lean`, each case decided in the kernel).
 
-Not a Lean statement: that `tetrapak`, `two`, `three`, `fourA`, `fourB` are, up to isometry, all convex
-complexes of at most four tetrapaks. That list comes from an exact computer enumeration, not included in this repository (shapes of face-to-face
-complexes of `n` tetrapaks: 1, 1, 2, 5 for `n = 1, …, 4`, of which 1, 1, 1, 2 are convex), with the cells taken
-from the tetrapak tiling of space; a formal proof would need the enumeration itself in Lean. That five is the least number of
-tetrapaks in a convex complex with no face-to-face tiling therefore rests on this enumeration, which is not checked
-in Lean. The compared theorems give only that `five` has no face-to-face tiling and that the five named solids have one.
+Not a Lean statement: the reduction from an arbitrary convex face-to-face complex of at most four tetrapaks to
+`enum_le4`, namely that its tetrapaks are, after one isometry, cells of the tetrapak tiling joined through faces and
+containing the tetrapak (a tetrapak glued to another across a whole face is the cell of the tiling across that face).
+It needs a formal theory of polyhedral dissections, not built here. That `tetrapak`, `two`, `three`, `fourA`, `fourB`
+are all convex complexes of at most four tetrapaks, and so that five is the least number of tetrapaks in a convex
+complex with no face-to-face tiling, rests on this reduction together with `enum_le4`.
 
 ## The proof that `five` has no face-to-face tiling
 
@@ -106,7 +113,12 @@ Suppose a face-to-face tiling. Move it so that one tile is `five` itself.
   `scripts/gen_small.py` from the tilings found by exact search (`scripts/data/results_q3.json`: corners, cells,
   period lattice and placements of each solid).
 * `Solid.lean`: `five` by its seven facet inequalities, as the union of its five pieces.
-  `Complex.lean`, `Complexes.lean`: the cells of `two`, `three`, `fourA`, `fourB` (`scripts/gen_complex.py`,
+* `FiveTiles.lean`: the periodic tiling of `five` without the face-to-face condition (`scripts/five_tile.py`: exact
+  cover by SAT over copies of `five` laid on cells of the tetrapak tiling, periodic under sublattices of index 5, 10, …;
+  index 5 gives `scripts/data/five_sol.json`; `scripts/gen_five_tiling.py scripts scripts/data/five_sol.json
+  TetrapakFive` writes `FiveTilesSep.lean`, the certificate and its 36 separation checks, and `FiveTiles.lean`). `EnumCore.lean`, `EnumHints.lean`, `Enum.lean`: `enum_le4`
+  (the hints, one per build order, written by `scripts/gen_enum_hints.py`).
+* `Complex.lean`, `Complexes.lean`: the cells of `two`, `three`, `fourA`, `fourB` (`scripts/gen_complex.py`,
   from the same data file).
 
 ## Build

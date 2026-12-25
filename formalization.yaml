@@ -60,7 +60,7 @@ related_formalizations:
 
 status:
   scope: >-
-    Formalised (compared theorems): five_convexBody, five_union, pieces_tetrapak, pieces_faceToFace, five_complex, five_not_tilesFaceToFace, tetrapak_tilesFaceToFace, two_tilesFaceToFace, three_tilesFaceToFace, fourA_tilesFaceToFace, fourB_tilesFaceToFace, two_complex, three_complex, fourA_complex, fourB_complex. Not formalised: that tetrapak, two, three, fourA, fourB are, up to isometry, all convex complexes of at most four tetrapaks (exact computer enumeration), and hence that five is the least size of a counterexample; that the convex extreme subsets of a convex polyhedron are exactly its faces (classical); that the cells of a complex are joined through facets; the correspondence with Akiyama and Seong's informal wording; whether the solid fills space when the face-to-face condition is dropped.
+    Formalised (compared theorems): five_convexBody, five_union, pieces_tetrapak, pieces_faceToFace, five_complex, five_not_tilesFaceToFace, tetrapak_tilesFaceToFace, two_tilesFaceToFace, three_tilesFaceToFace, fourA_tilesFaceToFace, fourB_tilesFaceToFace, two_complex, three_complex, fourA_complex, fourB_complex, five_tiles, enum_le4. Not formalised: the reduction from an arbitrary convex face-to-face complex of at most four tetrapaks to enum_le4 (its tetrapaks are cells of one copy of the tetrapak tiling joined through faces; needs a formal theory of polyhedral dissections), so that tetrapak, two, three, fourA, fourB are all convex complexes of at most four tetrapaks rests on it, and hence that five is the least size of a counterexample; that the convex extreme subsets of a convex polyhedron are exactly its faces (classical); that the cells of a complex are joined through facets; the correspondence with Akiyama and Seong's informal wording.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -191,3 +191,13 @@ alignment:
       module: "Challenge"
       status: "proved"
       note: "explicit cells."
+    - source: "the five-tetrapak solid fills space when the face-to-face condition is dropped"
+      lean: "TetrapakFive.five_tiles"
+      module: "Challenge"
+      status: "proved"
+      note: "periodic tiling, 6 copies per period; not face to face by five_not_tilesFaceToFace."
+    - source: "the convex complexes of at most four tetrapaks (finite part of the enumeration)"
+      lean: "TetrapakFive.enum_le4"
+      module: "Challenge"
+      status: "proved"
+      note: "every facet-connected set of at most four cells of the tetrapak tiling containing the tetrapak, with convex union, is an image of one of the five named solids; the reduction of an arbitrary complex to such a set is not formalised."

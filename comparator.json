@@ -16,7 +16,9 @@
     "TetrapakFive.two_complex",
     "TetrapakFive.three_complex",
     "TetrapakFive.fourA_complex",
-    "TetrapakFive.fourB_complex"
+    "TetrapakFive.fourB_complex",
+    "TetrapakFive.five_tiles",
+    "TetrapakFive.enum_le4"
   ],
   "definition_names": [],
   "permitted_axioms": [

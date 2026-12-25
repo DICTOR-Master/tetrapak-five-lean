@@ -8,6 +8,8 @@ public import TetrapakFive.SmallTwo
 public import TetrapakFive.SmallThree
 public import TetrapakFive.SmallFourA
 public import TetrapakFive.SmallFourB
+public import TetrapakFive.FiveTiles
+public import TetrapakFive.Enum
 
 @[expose] public section
 
@@ -116,5 +118,14 @@ theorem fourA_complex : IsTetrapakComplex 4 fourA := by
 /-- **`fourB` is a complex of four tetrapaks** -/
 theorem fourB_complex : IsTetrapakComplex 4 fourB := by
   exact fourB_complex'
+
+/-- **the five-tetrapak solid tiles space** (not face to face, by `five_not_tilesFaceToFace`) -/
+theorem five_tiles : ∃ (ι : Type) (g : ι → Space ≃ᵃⁱ[ℝ] Space), IsTiling five g := by
+  exact five_tiles'
+
+/-- **the convex sets of at most four cells of the tetrapak tiling** -/
+theorem enum_le4 {n : ℕ} (hn : n ≤ 4) {S : List (List Q3)} (hS : S ∈ seqs n) (hc : Convex ℝ (unionS S)) :
+    ∃ X ∈ ({tetrapak, two, three, fourA, fourB} : Set (Set Space)), ∃ g : Space ≃ᵃⁱ[ℝ] Space, unionS S = g '' X := by
+  exact enum_le4' hn hS hc
 
 end TetrapakFive
