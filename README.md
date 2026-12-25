@@ -2,6 +2,8 @@
 
 DICTO · a convex complex of five tetrapaks with no face-to-face tiling · with Claude (Anthropic).
 
+Paper: DICTO, "The Five-Tetrapak Solid", Version 1, 26 December 2026, doi:10.5281/zenodo.25641966.
+
 The tetrapak is Sommerville's tetrahedron No. 1 (corners `(0, 0, 0)`, `(0, 0, 2)`, `(1, -1, 1)`, `(1, 1, 1)`).
 J. Akiyama and H. Seong ("Pentadral Complices", J. Inf. Process. 23 (2015) 246–251, doi:10.2197/ipsjjip.23.246)
 conjectured that every convex polyhedron built face to face from tetrapaks fills space face to face

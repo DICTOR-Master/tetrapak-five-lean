@@ -31,6 +31,16 @@ classification:
   msc2020: ["52C22", "52B10"]
 
 sources:
+  - title: "The Five-Tetrapak Solid"
+    authors:
+      - "DICTO"
+    id: "doi:10.5281/zenodo.25641966"
+    type: "paper"
+    location: "https://doi.org/10.5281/zenodo.25641966"
+    relationship: "formalizes"
+    note: "Theorems 1, 2 and 5 and the finite part of Proposition 3 (the reduction to it is not formalised)."
+    license: "CC-BY-SA-4.0"
+    author_endorsement: "participated"
   - title: "Pentadral Complices"
     authors:
       - "Jin Akiyama"
